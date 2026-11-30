@@ -166,7 +166,7 @@ export const memberOffers: MemberOffer[] = [
     discountBadge: '+1 100 KR',
     title: 'Uppgradera till Ski Stockholm hela säsongen',
     shortDesc:
-      'Tränande i skidklubb: Lägg till 1 100 kr och åk i alla Ski Stockholms backar hela säsongen.',
+      'Tränande i skidklubb: Lägg till 1 100 kr och åk i alla Ski Stockholms backar (Ekholmsnäsbacken, Väsjöbacken och Ekebyhovsbacken) hela säsongen.',
     howToRedeem:
       'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken för att lägga till Ski Stockholm.',
     inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
@@ -198,7 +198,7 @@ export const memberOffers: MemberOffer[] = [
     discountBadge: '2 900 KR',
     title: 'Säsongskort Ski Stockholm – 2 900 kr',
     shortDesc:
-      'Engagerade föräldrar och vuxenhjälp: Säsongskort Ski Stockholm för 2 900 kr – gäller i samtliga Ski Stockholms backar.',
+      'Engagerade föräldrar och vuxenhjälp: Säsongskort Ski Stockholm för 2 900 kr – gäller i alla Ski Stockholms backar (Ekholmsnäsbacken, Väsjöbacken och Ekebyhovsbacken).',
     howToRedeem:
       'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
     inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
@@ -214,7 +214,7 @@ export const memberOffers: MemberOffer[] = [
     discountBadge: '1 100 KR RABATT',
     title: '1 100 kr rabatt på säsongskort Ski Stockholm',
     shortDesc:
-      'Medlem i Lidingö Freeskiers: 1 100 kr rabatt på ett säsongskort som gäller i samtliga Ski Stockholms backar.',
+      'Medlemmar i Lidingö Freeskiers har 1 100 kr rabatt på säsongskortet som gäller i alla Ski Stockholms backar (Ekholmsnäsbacken, Väsjöbacken och Ekebyhovsbacken).',
     howToRedeem:
       'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
     inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',

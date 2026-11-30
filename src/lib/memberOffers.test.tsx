@@ -98,11 +98,13 @@ describe('getOffersForMemberView — Ekholmsnäsbacken & Kang membership linking
 
   it('links regular Medlem i Lidingö Freeskiers to 1 100 kr rabatt Ski Stockholm', () => {
     const skier = makeSkier({ groupName: 'Stödmedlem / Förälder', role: 'familjemedlem' });
-    const ids = getOffersForMemberView([skier], skier, false)
+    const ekOffers = getOffersForMemberView([skier], skier, false)
       .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
-      .map((r) => r.offer.id);
+      .map((r) => r.offer);
 
-    expect(ids).toEqual(['ekholmsnas-medlem-skistockholm']);
+    expect(ekOffers.map((o) => o.id)).toEqual(['ekholmsnas-medlem-skistockholm']);
+    expect(ekOffers[0]!.shortDesc).toContain('Väsjöbacken');
+    expect(ekOffers[0]!.shortDesc).toContain('Ekebyhovsbacken');
   });
 
   it('links Skidskola member to Tillval skidskola (Skidhyra +900 kr & SkiPass +1 100 kr)', () => {
