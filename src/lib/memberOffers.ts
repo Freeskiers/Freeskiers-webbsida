@@ -11,6 +11,7 @@ export type MembershipOfferCategory =
 export type OfferAudience =
   | 'alla'
   | 'ledare'
+  | 'ej_ledare'
   | 'skidklubb'
   | 'engagerad'
   | 'skidskola'
@@ -82,10 +83,21 @@ export function getSkierMembershipCategory(skier: MemberSkier): MembershipOfferC
   return 'medlem';
 }
 
+export function isSkierLeader(skier: MemberSkier): boolean {
+  const group = (skier.groupName || '').toLowerCase().trim();
+  return (
+    skier.role === 'tränare' ||
+    skier.role === 'styrelse' ||
+    skier.groupLevel === 'tranare' ||
+    group.includes('tränare') ||
+    group.includes('styrelse') ||
+    group.includes('engagerade vuxna')
+  );
+}
+
 export function doesOfferApplyToSkier(
   offer: MemberOffer,
-  skier: MemberSkier,
-  isLeaderOrStaff: boolean = false
+  skier: MemberSkier
 ): boolean {
   const category = getSkierMembershipCategory(skier);
 
@@ -98,12 +110,9 @@ export function doesOfferApplyToSkier(
     case 'alla':
       return true;
     case 'ledare':
-      return (
-        isLeaderOrStaff ||
-        skier.role === 'tränare' ||
-        skier.role === 'styrelse' ||
-        category === 'tranare'
-      );
+      return isSkierLeader(skier);
+    case 'ej_ledare':
+      return !isSkierLeader(skier);
     case 'skidklubb':
       return category === 'skidklubb';
     case 'engagerad':
@@ -125,8 +134,7 @@ export interface ResolvedMemberOffer {
 export function getOffersForMemberView(
   skiers: MemberSkier[],
   selectedSkier: MemberSkier | null,
-  showAllFamily: boolean,
-  isLeaderOrStaff: boolean
+  showAllFamily: boolean
 ): ResolvedMemberOffer[] {
   const targetSkiers = showAllFamily
     ? skiers
@@ -142,9 +150,7 @@ export function getOffersForMemberView(
 
   const results: ResolvedMemberOffer[] = [];
   for (const offer of memberOffers) {
-    const matchingSkiers = targetSkiers.filter((s) =>
-      doesOfferApplyToSkier(offer, s, isLeaderOrStaff)
-    );
+    const matchingSkiers = targetSkiers.filter((s) => doesOfferApplyToSkier(offer, s));
     if (matchingSkiers.length > 0) {
       results.push({ offer, matchingSkiers });
     }
@@ -261,7 +267,7 @@ export const memberOffers: MemberOffer[] = [
     inStoreInstructions: 'Gäller online på kangpoles.com.',
     validThrough: 'Gäller säsongen 2026/2027',
     category: 'utrustning',
-    audience: 'alla'
+    audience: 'ej_ledare'
   },
   {
     id: 'kang-poles-ledare',

@@ -77,10 +77,10 @@ describe('getSkierMembershipCategory', () => {
   });
 });
 
-describe('getOffersForMemberView — Ekholmsnäsbacken membership linking', () => {
+describe('getOffersForMemberView — Ekholmsnäsbacken & Kang membership linking', () => {
   it('links Skidklubb training member to +1 100 kr Ski Stockholm offer only', () => {
     const skier = makeSkier({ groupName: 'Skidor Åk 4 Grupp A - Måndag', role: 'åkare' });
-    const ids = getOffersForMemberView([skier], skier, false, false)
+    const ids = getOffersForMemberView([skier], skier, false)
       .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
       .map((r) => r.offer.id);
 
@@ -89,7 +89,7 @@ describe('getOffersForMemberView — Ekholmsnäsbacken membership linking', () =
 
   it('links Engagerade föräldrar & Vuxen hjälp to 800 kr Ekholmsnäsbacken & 2 900 kr Ski Stockholm', () => {
     const skier = makeSkier({ groupName: 'FÖRÄLDRAENGAGEMANG SKIDKLUBB', role: 'familjemedlem' });
-    const ids = getOffersForMemberView([skier], skier, false, false)
+    const ids = getOffersForMemberView([skier], skier, false)
       .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
       .map((r) => r.offer.id);
 
@@ -98,7 +98,7 @@ describe('getOffersForMemberView — Ekholmsnäsbacken membership linking', () =
 
   it('links regular Medlem i Lidingö Freeskiers to 1 100 kr rabatt Ski Stockholm', () => {
     const skier = makeSkier({ groupName: 'Stödmedlem / Förälder', role: 'familjemedlem' });
-    const ids = getOffersForMemberView([skier], skier, false, false)
+    const ids = getOffersForMemberView([skier], skier, false)
       .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
       .map((r) => r.offer.id);
 
@@ -107,7 +107,7 @@ describe('getOffersForMemberView — Ekholmsnäsbacken membership linking', () =
 
   it('links Skidskola member to Tillval skidskola (Skidhyra +900 kr & SkiPass +1 100 kr)', () => {
     const skier = makeSkier({ groupName: 'Blå förmiddag - Grupp A', role: 'åkare' });
-    const ekOffers = getOffersForMemberView([skier], skier, false, false)
+    const ekOffers = getOffersForMemberView([skier], skier, false)
       .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
       .map((r) => r.offer);
 
@@ -119,26 +119,37 @@ describe('getOffersForMemberView — Ekholmsnäsbacken membership linking', () =
     expect(ekOffers[1]!.shortDesc).toContain('Ekebyhovsbacken');
   });
 
-  it('handles multi-member households (e.g. Engagerad vuxen + Skidklubb child)', () => {
+  it('shows only 20% Kang for non-leader skiers (Ruben) and only 25% Kang for leaders/coaches (Stefan & Tränare)', () => {
     const stefanAccount = findMemberAccount('stefan.aaroe@me.com')!;
     expect(stefanAccount).toBeDefined();
 
     const ruben = stefanAccount.skiers.find((s) => s.firstName === 'Ruben')!;
     const stefan = stefanAccount.skiers.find((s) => s.firstName === 'Stefan')!;
 
-    const rubenEkIds = getOffersForMemberView(stefanAccount.skiers, ruben, false, true)
-      .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
-      .map((r) => r.offer.id);
-    expect(rubenEkIds).toEqual(['ekholmsnas-skidklubb-skistockholm']);
+    const rubenOffers = getOffersForMemberView(stefanAccount.skiers, ruben, false);
+    expect(
+      rubenOffers.filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken').map((r) => r.offer.id)
+    ).toEqual(['ekholmsnas-skidklubb-skistockholm']);
+    expect(
+      rubenOffers.filter((r) => r.offer.partnerName === 'Kang Poles').map((r) => r.offer.id)
+    ).toEqual(['kang-poles-medlem']);
 
-    const stefanEkIds = getOffersForMemberView(stefanAccount.skiers, stefan, false, true)
-      .filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken')
-      .map((r) => r.offer.id);
-    expect(stefanEkIds).toEqual(['ekholmsnas-engagerad-hemma', 'ekholmsnas-engagerad-skistockholm']);
+    const stefanOffers = getOffersForMemberView(stefanAccount.skiers, stefan, false);
+    expect(
+      stefanOffers.filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken').map((r) => r.offer.id)
+    ).toEqual(['ekholmsnas-engagerad-hemma', 'ekholmsnas-engagerad-skistockholm']);
+    expect(
+      stefanOffers.filter((r) => r.offer.partnerName === 'Kang Poles').map((r) => r.offer.id)
+    ).toEqual(['kang-poles-ledare']);
 
-    const allFamilyEk = getOffersForMemberView(stefanAccount.skiers, ruben, true, true).filter(
-      (r) => r.offer.partnerName === 'Ekholmsnäsbacken'
-    );
+    const coach = makeSkier({ groupName: 'Tränare', role: 'tränare', groupLevel: 'tranare' });
+    const coachKangIds = getOffersForMemberView([coach], coach, false)
+      .filter((r) => r.offer.partnerName === 'Kang Poles')
+      .map((r) => r.offer.id);
+    expect(coachKangIds).toEqual(['kang-poles-ledare']);
+
+    const allFamilyOffers = getOffersForMemberView(stefanAccount.skiers, ruben, true);
+    const allFamilyEk = allFamilyOffers.filter((r) => r.offer.partnerName === 'Ekholmsnäsbacken');
     expect(allFamilyEk.map((r) => r.offer.id)).toEqual([
       'ekholmsnas-skidklubb-skistockholm',
       'ekholmsnas-engagerad-hemma',
@@ -146,6 +157,11 @@ describe('getOffersForMemberView — Ekholmsnäsbacken membership linking', () =
     ]);
     expect(allFamilyEk[0]!.matchingSkiers.map((s) => s.firstName)).toEqual(['Ruben']);
     expect(allFamilyEk[1]!.matchingSkiers.map((s) => s.firstName)).toEqual(['Stefan']);
+
+    const allFamilyKang = allFamilyOffers.filter((r) => r.offer.partnerName === 'Kang Poles');
+    expect(allFamilyKang.map((r) => r.offer.id)).toEqual(['kang-poles-medlem', 'kang-poles-ledare']);
+    expect(allFamilyKang[0]!.matchingSkiers.map((s) => s.firstName)).toEqual(['Ruben']);
+    expect(allFamilyKang[1]!.matchingSkiers.map((s) => s.firstName)).toEqual(['Stefan']);
   });
 });
 

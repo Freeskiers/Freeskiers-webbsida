@@ -43,7 +43,6 @@ import {
   membershipCategoryLabels,
   type ResolvedMemberOffer
 } from '@/lib/memberOffers';
-import { canAccessAdmin } from '@/lib/cmsAuth';
 import { requestVerificationCode, submitVerificationCode } from '@/lib/authVerification';
 import { 
   sportadminAccounts, 
@@ -378,23 +377,6 @@ export const MedlemPortalPage: React.FC = () => {
     });
   }, [adminMembersList, adminGroupFilter, adminSearchTerm]);
 
-  // Exclusive offers for coaches, board and leaders
-  const isLeaderOrStaff = useMemo(() => {
-    if (!currentUser) return false;
-    if (currentUser.role === 'tränare' || currentUser.role === 'styrelse' || currentUser.role === 'admin') {
-      return true;
-    }
-    if (canAccessAdmin(currentUser.email).allowed) {
-      return true;
-    }
-    if (currentUser.alternateEmails?.some((alt) => canAccessAdmin(alt).allowed)) {
-      return true;
-    }
-    return currentUser.skiers.some(
-      (s) => s.role === 'tränare' || s.role === 'styrelse' || s.role === 'admin' || s.groupLevel === 'tranare'
-    );
-  }, [currentUser]);
-
   const activeSkierCategory = useMemo(() => {
     return activeSkier ? getSkierMembershipCategory(activeSkier) : 'medlem';
   }, [activeSkier]);
@@ -402,8 +384,8 @@ export const MedlemPortalPage: React.FC = () => {
   const resolvedOffers = useMemo<ResolvedMemberOffer[]>(() => {
     const skiers = currentUser?.skiers ?? [];
     const includeAllFamily = showAllFamilyOffers && skiers.length > 1;
-    return getOffersForMemberView(skiers, activeSkier, includeAllFamily, isLeaderOrStaff);
-  }, [currentUser, activeSkier, showAllFamilyOffers, isLeaderOrStaff]);
+    return getOffersForMemberView(skiers, activeSkier, includeAllFamily);
+  }, [currentUser, activeSkier, showAllFamilyOffers]);
 
   return (
     <div className="bg-white min-h-[85vh]">
