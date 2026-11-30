@@ -96,14 +96,14 @@ export const VerifieraMedlemPage: React.FC = () => {
             <span>⭐️ Berättigad till medlemsrabatter</span>
           </div>
           <p className="text-[11px] text-slate-600">
-            Gäller <strong>15% hos Alpingaraget</strong>, säsongskortspriser i <strong>Ekholmsnäsbacken</strong> samt klubbrabatter hos officiella samarbetspartners.
+            Gäller säsongskortserbjudanden i <strong>Ekholmsnäsbacken</strong> samt klubbrabatter hos officiella samarbetspartners.
           </p>
         </div>
 
         {/* Real-time verification stamp */}
         {scanTime && (
           <div className="text-[10px] text-slate-400 mb-6 font-mono">
-            Scannat: {scanTime}
+            Verifierat: {scanTime}
           </div>
         )}
 

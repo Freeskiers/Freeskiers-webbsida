@@ -37,7 +37,12 @@ import {
 } from 'lucide-react';
 import { useMemberAuth } from './MemberAuthContext';
 import { DigitalMembershipCard } from './DigitalMembershipCard';
-import { memberOffers, MemberOffer } from '@/lib/memberOffers';
+import {
+  getOffersForMemberView,
+  getSkierMembershipCategory,
+  membershipCategoryLabels,
+  type ResolvedMemberOffer
+} from '@/lib/memberOffers';
 import { canAccessAdmin } from '@/lib/cmsAuth';
 import { requestVerificationCode, submitVerificationCode } from '@/lib/authVerification';
 import { 
@@ -83,6 +88,7 @@ export const MedlemPortalPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [resendCooldown]);
   const [activeTab, setActiveTab] = useState<'kort' | 'erbjudanden' | 'schema' | 'info' | 'admin'>('kort');
+  const [showAllFamilyOffers, setShowAllFamilyOffers] = useState(false);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [adminGroupFilter, setAdminGroupFilter] = useState<string>('alla');
   const [adminSearchTerm, setAdminSearchTerm] = useState<string>('');
@@ -389,14 +395,15 @@ export const MedlemPortalPage: React.FC = () => {
     );
   }, [currentUser]);
 
-  const visibleOffers = useMemo(() => {
-    return memberOffers.filter((offer) => {
-      if (offer.audience === 'ledare') {
-        return isLeaderOrStaff;
-      }
-      return true;
-    });
-  }, [isLeaderOrStaff]);
+  const activeSkierCategory = useMemo(() => {
+    return activeSkier ? getSkierMembershipCategory(activeSkier) : 'medlem';
+  }, [activeSkier]);
+
+  const resolvedOffers = useMemo<ResolvedMemberOffer[]>(() => {
+    const skiers = currentUser?.skiers ?? [];
+    const includeAllFamily = showAllFamilyOffers && skiers.length > 1;
+    return getOffersForMemberView(skiers, activeSkier, includeAllFamily, isLeaderOrStaff);
+  }, [currentUser, activeSkier, showAllFamilyOffers, isLeaderOrStaff]);
 
   return (
     <div className="bg-white min-h-[85vh]">
@@ -430,7 +437,7 @@ export const MedlemPortalPage: React.FC = () => {
           </h1>
 
           <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl font-normal">
-            Ditt digitala medlemskort med QR-kod, säsongens träningstider och exklusiva klubbrabatter hos Alpingaraget, Ekholmsnäsbacken och våra samarbetspartners.
+            Ditt digitala medlemskort med tydligt medlemsnummer, säsongens träningstider och medlemskopplade erbjudanden hos Ekholmsnäsbacken och våra samarbetspartners.
           </p>
         </div>
       </section>
@@ -695,7 +702,7 @@ export const MedlemPortalPage: React.FC = () => {
                     <Tag className="w-4 h-4 text-freeskiers-cyan" />
                     <span>Medlemsförmåner & Rabatter</span>
                     <span className="text-[10px] bg-freeskiers-cyan text-white px-1.5 py-0.5 rounded-full font-black">
-                      {visibleOffers.length}
+                      {resolvedOffers.length}
                     </span>
                   </button>
 
@@ -766,21 +773,21 @@ export const MedlemPortalPage: React.FC = () => {
                           <div className="flex items-start gap-3">
                             <div className="w-7 h-7 rounded-lg bg-freeskiers-cyan/15 text-freeskiers-cyan flex items-center justify-center shrink-0 font-bold">1</div>
                             <p>
-                              <strong>I butiken hos Alpingaraget:</strong> Visa QR-koden i kassan vid betalning så dras din 15% klubbrabatt direkt.
+                              <strong>I Ekholmsnäsbacken:</strong> Visa ditt digitala medlemskort och tydliga medlemsnummer i kassan för att ta del av de säsongskort, SkiPass och tillval som hör till ditt medlemskap.
                             </p>
                           </div>
 
                           <div className="flex items-start gap-3">
                             <div className="w-7 h-7 rounded-lg bg-freeskiers-cyan/15 text-freeskiers-cyan flex items-center justify-center shrink-0 font-bold">2</div>
                             <p>
-                              <strong>I Ekholmsnäsbacken:</strong> Visa kortet vid köp av säsongskort eller vid inlämning i skidverkstaden för klubbpris.
+                              <strong>Hos klubbens partners:</strong> Uppge ditt medlemsnummer i butik eller använd rabattkoden under fliken <em>Medlemsförmåner &amp; Rabatter</em> vid beställning online.
                             </p>
                           </div>
 
                           <div className="flex items-start gap-3">
                             <div className="w-7 h-7 rounded-lg bg-freeskiers-cyan/15 text-freeskiers-cyan flex items-center justify-center shrink-0 font-bold">3</div>
                             <p>
-                              <strong>Spara på hemskärmen:</strong> Klicka på Dela-knappen i din webbläsare (Safari/Chrome) och välj <em>"Lägg till på hemskärmen"</em> så har du alltid kortet till hands som en app.
+                              <strong>Spara på hemskärmen:</strong> Klicka på Dela-knappen i din webbläsare (Safari/Chrome) och välj <em>"Lägg till på hemskärmen"</em> så har du alltid kortet och medlemsnumret till hands.
                             </p>
                           </div>
                         </div>
@@ -806,6 +813,8 @@ export const MedlemPortalPage: React.FC = () => {
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-[11px]">
+                          <div>Medlemsnummer: <strong className="font-mono text-freeskiers-navy">{activeSkier.id}</strong></div>
+                          <div>Medlemskap: <strong>{membershipCategoryLabels[activeSkierCategory]}</strong></div>
                           <div>Grupp: <strong>{activeSkier.groupName}</strong></div>
                           <div>Födelseår: <strong>{activeSkier.birthYear}</strong></div>
                           <div>Medlem sedan: <strong>{activeSkier.memberSince}</strong></div>
@@ -832,94 +841,214 @@ export const MedlemPortalPage: React.FC = () => {
                 {/* TAB 2: MEDLEMSFÖRMÅNER & RABATTER */}
                 {activeTab === 'erbjudanden' && (
                   <div>
-                    <div className="max-w-2xl mb-8">
+                    <div className="max-w-3xl mb-6">
                       <span className="text-xs font-bold text-freeskiers-cyan uppercase tracking-wider">
                         Klubbens Samarbetsavtal
                       </span>
                       <h3 className="text-2xl sm:text-3xl font-extrabold text-freeskiers-navy tracking-tight mt-1">
-                        Exklusiva Rabatter för Freeskiers-familjer
+                        Dina Medlemsförmåner &amp; Erbjudanden
                       </h3>
                       <p className="text-slate-600 text-sm mt-1">
-                        Tack vare klubbens sponsorer och partners har du som medlem tillgång till följande förmåner under säsongen 2026/2027.
+                        Erbjudandena i Ekholmsnäsbacken anpassas automatiskt efter medlemskap och träningsgrupp för säsongen 2026/2027.
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {visibleOffers.map((offer: MemberOffer) => (
-                        <div 
-                          key={offer.id}
-                          className="bg-white rounded-3xl p-6 border border-slate-200 shadow-card hover:shadow-elevated transition-all flex flex-col justify-between"
-                        >
-                          <div>
-                            {/* Partner Header */}
-                            <div className="flex items-center justify-between gap-3 mb-4">
-                              <div className="h-12 w-28 bg-slate-50 rounded-xl p-2 border border-slate-100 flex items-center justify-center">
-                                <img 
-                                  src={offer.logo} 
-                                  alt={offer.partnerName} 
-                                  className="max-h-8 max-w-full object-contain"
-                                />
-                              </div>
-                              <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                                {offer.audience === 'ledare' && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">
-                                    Ledare & Tränare
-                                  </span>
-                                )}
-                                <span className="px-2.5 py-1 rounded-full text-xs font-black bg-freeskiers-cyan/15 text-freeskiers-navy border border-freeskiers-cyan/30">
-                                  {offer.discountBadge}
-                                </span>
-                              </div>
-                            </div>
-
-                            <h4 className="font-extrabold text-base text-freeskiers-navy mb-2 leading-snug">
-                              {offer.title}
-                            </h4>
-                            
-                            <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                              {offer.shortDesc}
-                            </p>
-
-                            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-700 space-y-1 mb-4">
-                              <div className="font-bold text-slate-800">Hur du tar del av rabatten:</div>
-                              <div>{offer.howToRedeem}</div>
-                            </div>
-                          </div>
-
-                          {/* Footer with online code or QR instructions */}
-                          <div className="pt-4 border-t border-slate-100">
-                            {offer.onlineCode ? (
-                              <div className="flex items-center justify-between gap-2 bg-sky-50 p-2 rounded-xl border border-sky-200">
-                                <div className="text-[11px] font-mono font-bold text-freeskiers-navy px-2">
-                                  Kod: <strong>{offer.onlineCode}</strong>
-                                </div>
-                                <button
-                                  onClick={() => handleCopyCode(offer.id, offer.onlineCode!)}
-                                  className="inline-flex items-center gap-1 bg-freeskiers-cyan hover:bg-freeskiers-lightcyan text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors shrink-0"
-                                >
-                                  {copiedCodeId === offer.id ? (
-                                    <>
-                                      <Check className="w-3 h-3" />
-                                      <span>Kopierad!</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="w-3 h-3" />
-                                      <span>Kopiera</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="text-[11px] font-semibold text-freeskiers-cyan flex items-center gap-1.5">
-                                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                                <span>Visa QR-koden på medlemskortet</span>
-                              </div>
-                            )}
-                          </div>
-
+                    {/* Active membership context & family member switcher */}
+                    <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-slate-700">
+                          <ShieldCheck className="w-4 h-4 text-freeskiers-cyan shrink-0" />
+                          {showAllFamilyOffers && currentUser.skiers.length > 1 ? (
+                            <span>
+                              Visar samtliga erbjudanden för{' '}
+                              <strong className="text-freeskiers-navy">
+                                hela familjen ({currentUser.skiers.length} medlemmar)
+                              </strong>
+                            </span>
+                          ) : (
+                            <span>
+                              Visar erbjudanden för{' '}
+                              <strong className="text-freeskiers-navy">
+                                {activeSkier.firstName} {activeSkier.lastName}
+                              </strong>{' '}
+                              •{' '}
+                              <span className="font-bold text-freeskiers-cyan">
+                                {membershipCategoryLabels[activeSkierCategory]}
+                              </span>{' '}
+                              <span className="font-mono text-slate-500">({activeSkier.id})</span>
+                            </span>
+                          )}
                         </div>
-                      ))}
+                      </div>
+
+                      {currentUser.skiers.length > 1 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
+                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">
+                            Välj medlem:
+                          </span>
+                          {currentUser.skiers.map((s) => {
+                            const catLabel = membershipCategoryLabels[getSkierMembershipCategory(s)];
+                            const isSelected = !showAllFamilyOffers && s.id === activeSkier.id;
+                            return (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => {
+                                  switchActiveSkier(s.id);
+                                  setShowAllFamilyOffers(false);
+                                }}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                                  isSelected
+                                    ? 'bg-freeskiers-navy text-white border-freeskiers-navy shadow-soft'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:border-freeskiers-cyan/50'
+                                }`}
+                              >
+                                <span>{s.firstName}</span>
+                                <span
+                                  className={`ml-1.5 text-[10px] font-semibold ${
+                                    isSelected ? 'text-freeskiers-lightcyan' : 'text-slate-400'
+                                  }`}
+                                >
+                                  ({catLabel})
+                                </span>
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() => setShowAllFamilyOffers(true)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                              showAllFamilyOffers
+                                ? 'bg-freeskiers-cyan text-white border-freeskiers-cyan shadow-soft'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-freeskiers-cyan/50'
+                            }`}
+                          >
+                            Alla i familjen
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {resolvedOffers.map(({ offer, matchingSkiers }) => {
+                        const isComingSoon = offer.discountBadge === 'ERBJUDANDE KOMMER';
+                        const primaryMatchingSkier = matchingSkiers[0] ?? activeSkier;
+                        const isTargetedOffer = offer.audience && offer.audience !== 'alla';
+
+                        return (
+                          <div
+                            key={offer.id}
+                            className="bg-white rounded-3xl p-6 border border-slate-200 shadow-card hover:shadow-elevated transition-all flex flex-col justify-between"
+                          >
+                            <div>
+                              {/* Partner Header */}
+                              <div className="flex items-center justify-between gap-3 mb-4">
+                                <div className="h-12 w-28 bg-slate-50 rounded-xl p-2 border border-slate-100 flex items-center justify-center shrink-0">
+                                  <img
+                                    src={offer.logo}
+                                    alt={offer.partnerName}
+                                    className="max-h-8 max-w-full object-contain"
+                                  />
+                                </div>
+                                <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                                  {offer.audienceLabel && (
+                                    <span
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                                        offer.audience === 'ledare'
+                                          ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                          : 'bg-sky-50 text-freeskiers-navy border-sky-200'
+                                      }`}
+                                    >
+                                      {offer.audienceLabel}
+                                    </span>
+                                  )}
+                                  <span className="px-2.5 py-1 rounded-full text-xs font-black bg-freeskiers-cyan/15 text-freeskiers-navy border border-freeskiers-cyan/30">
+                                    {offer.discountBadge}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <h4 className="font-extrabold text-base text-freeskiers-navy mb-2 leading-snug">
+                                {offer.title}
+                              </h4>
+
+                              {showAllFamilyOffers && isTargetedOffer && matchingSkiers.length > 0 && (
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 mb-3">
+                                  <Users className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                  <span>
+                                    Gäller för:{' '}
+                                    {matchingSkiers.map((s) => s.firstName).join(', ')}
+                                  </span>
+                                </div>
+                              )}
+
+                              <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                                {offer.shortDesc}
+                              </p>
+
+                              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-700 space-y-1 mb-4">
+                                <div className="font-bold text-slate-800">Hur du tar del av erbjudandet:</div>
+                                <div>{offer.howToRedeem}</div>
+                              </div>
+                            </div>
+
+                            {/* Footer with online code or membership number instructions */}
+                            <div className="pt-4 border-t border-slate-100">
+                              {offer.onlineCode ? (
+                                <div className="flex items-center justify-between gap-2 bg-sky-50 p-2 rounded-xl border border-sky-200">
+                                  <div className="text-[11px] font-mono font-bold text-freeskiers-navy px-2">
+                                    Kod: <strong>{offer.onlineCode}</strong>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyCode(offer.id, offer.onlineCode!)}
+                                    className="inline-flex items-center gap-1 bg-freeskiers-cyan hover:bg-freeskiers-lightcyan text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors shrink-0"
+                                  >
+                                    {copiedCodeId === offer.id ? (
+                                      <>
+                                        <Check className="w-3 h-3" />
+                                        <span>Kopierad!</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="w-3 h-3" />
+                                        <span>Kopiera</span>
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                              ) : isComingSoon ? (
+                                <div className="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
+                                  <Clock className="w-4 h-4 text-slate-400" />
+                                  <span>{offer.inStoreInstructions}</span>
+                                </div>
+                              ) : (
+                                <div className="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+                                  <div className="text-[11px] font-semibold text-freeskiers-navy flex items-center gap-1.5">
+                                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                                    <span>
+                                      Medlemsnr:{' '}
+                                      <strong className="font-mono">
+                                        {primaryMatchingSkier.id}
+                                      </strong>
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      switchActiveSkier(primaryMatchingSkier.id);
+                                      setActiveTab('kort');
+                                    }}
+                                    className="text-[11px] font-bold text-freeskiers-cyan hover:underline shrink-0"
+                                  >
+                                    Visa kort →
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
