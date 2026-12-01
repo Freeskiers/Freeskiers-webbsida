@@ -19,21 +19,22 @@ export type Database = {
           created_at: string
           form_name: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           recipient: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           form_name: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           recipient?: string | null
         }
         Update: {
           created_at?: string
           form_name?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           recipient?: string | null
         }
         Relationships: []
