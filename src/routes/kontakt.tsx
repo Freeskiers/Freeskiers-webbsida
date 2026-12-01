@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import ekis from "@/assets/ekis-yeti-transparent.png.asset.json";
 import sunset from "@/assets/photos/ekholmsnas-sunset.jpg";
-import { ClubForm } from "@/components/site/ClubForm";
 import { PageBanner } from "@/components/site/PageBanner";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/kontakt")({
   head: () => ({
     meta: [
       { title: "Kontakt & FAQ — Lidingö Freeskiers" },
-      { name: "description", content: "Svar på vanliga frågor om utrustning, liftkort, Fritidskortet, försäkring, snö och avbokning. Kontaktformulär och karta till Ekholmsnäsbacken." },
+      { name: "description", content: "Svar på vanliga frågor om utrustning, liftkort, Fritidskortet, försäkring, snö och avbokning. Klubbens mailadresser och karta till Ekholmsnäsbacken." },
       { property: "og:title", content: "Kontakt & FAQ — Lidingö Freeskiers" },
       { property: "og:description", content: "Frågor om nivåer, utrustning, försäkring och avbokning? Ekis svarar." },
       { property: "og:type", content: "website" },
@@ -113,22 +112,7 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2">
-        <div>
-          <ClubForm
-            title="Skriv till oss"
-            description="Välj mottagare så går ditt meddelande direkt till rätt ansvarig. Vi återkommer normalt inom 1–2 vardagar."
-            recipients={departmentEmails.map((d) => ({ value: d.email, label: `${d.email} – ${d.name}` }))}
-            submitLabel="Skicka meddelande"
-            fields={[
-              { name: "name", label: "Namn", required: true },
-              { name: "email", label: "E-post", type: "email", required: true },
-              { name: "phone", label: "Telefonnummer", type: "tel" },
-              { name: "message", label: "Meddelande", type: "textarea", required: true },
-            ]}
-          />
-          <p className="mt-4 text-sm text-muted-foreground">{"\n"}</p>
-        </div>
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="surface-card overflow-hidden">
           <iframe
             title="Karta till Ekholmsnäsbacken"
