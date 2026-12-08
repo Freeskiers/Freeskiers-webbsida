@@ -40,7 +40,13 @@ export const MemberAuthProvider: React.FC<{ children: ReactNode }> = ({ children
         // If it was an old demo account with Liam/Ella, don't use it
         const hasFakeKids = parsed?.skiers?.some((s: { firstName: string }) => s.firstName === 'Liam' || s.firstName === 'Ella' || s.firstName === 'Hugo');
         if (!hasFakeKids) {
-          setCurrentUser(parsed);
+          // Refresh cached account from latest SportAdmin data so new fields (like birthDate6) appear immediately
+          const fresh = parsed?.email ? findMemberAccount(parsed.email) : undefined;
+          const hydrated = fresh ?? parsed;
+          setCurrentUser(hydrated);
+          if (fresh) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          }
         } else {
           localStorage.removeItem(STORAGE_KEY);
         }

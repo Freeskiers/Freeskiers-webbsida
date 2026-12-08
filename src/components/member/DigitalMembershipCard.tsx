@@ -7,7 +7,7 @@ import {
   Check,
   Info
 } from 'lucide-react';
-import { MemberSkier } from '@/lib/memberData';
+import { MemberSkier, sportadminSkiers } from '@/lib/memberData';
 import logoWhite from '@/assets/logo/freeskiers-logo-2027-off-white.png';
 import logoBlue from '@/assets/logo/freeskiers-logo-2027-blue.png';
 
@@ -26,7 +26,17 @@ export const DigitalMembershipCard: React.FC<DigitalMembershipCardProps> = ({
   const [showLargeCardModal, setShowLargeCardModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const personnummer6 = skier.birthDate6 || String(skier.birthYear);
+  const matchedRecord = !skier.birthDate6
+    ? sportadminSkiers.find(
+        (s) =>
+          s.id === skier.id ||
+          (s.firstName.toLowerCase() === skier.firstName.toLowerCase() &&
+            s.lastName.toLowerCase() === skier.lastName.toLowerCase() &&
+            s.birthYear === skier.birthYear)
+      )
+    : undefined;
+
+  const personnummer6 = skier.birthDate6 || matchedRecord?.birthDate6 || String(skier.birthYear);
 
   const handleShare = () => {
     const shareText = `IK Lidingö Freeskiers – Medlemskort ${skier.season}\nNamn: ${skier.firstName} ${skier.lastName}\nPersonnummer: ${personnummer6}`;

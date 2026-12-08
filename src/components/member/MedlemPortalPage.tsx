@@ -57,7 +57,7 @@ import {
 } from '@/lib/sportadminApi';
 import { testSportAdminConnectionFn, verifyMemberStatusFn } from '@/lib/sportadminServer';
 
-const SYNCED_MEMBERS_STORAGE = 'freeskiers_sportadmin_synced_members_v2';
+const SYNCED_MEMBERS_STORAGE = 'freeskiers_sportadmin_synced_members_v4';
 
 export const MedlemPortalPage: React.FC = () => {
   const { 

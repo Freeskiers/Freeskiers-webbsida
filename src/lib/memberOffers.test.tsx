@@ -198,4 +198,22 @@ describe('DigitalMembershipCard — name and 6-digit personnummer only', () => {
     expect(html).not.toMatch(/QR-kod/i);
     expect(html).not.toContain('qrcode');
   });
+
+  it('resolves 6-digit personnummer from SportAdmin registry even when a cached skier lacks birthDate6', () => {
+    const staleStefan = makeSkier({
+      id: 'FS-2026-0554',
+      firstName: 'Stefan',
+      lastName: 'Aaröe',
+      birthYear: 1976,
+      birthDate6: undefined,
+      groupName: 'Engagerade vuxna - Lidingö Freeskiers',
+      groupLevel: 'admin',
+      role: 'styrelse'
+    });
+
+    const html = renderToString(React.createElement(DigitalMembershipCard, { skier: staleStefan }));
+
+    expect(html).toContain('760311');
+    expect(html).not.toContain('>1976<');
+  });
 });
