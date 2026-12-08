@@ -419,7 +419,7 @@ export const MedlemPortalPage: React.FC = () => {
           </h1>
 
           <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl font-normal">
-            Ditt digitala medlemskort med tydligt medlemsnummer, säsongens träningstider och medlemskopplade erbjudanden hos Ekholmsnäsbacken och våra samarbetspartners.
+            Ditt digitala medlemskort, säsongens träningstider och medlemskopplade erbjudanden hos Ekholmsnäsbacken och våra samarbetspartners.
           </p>
         </div>
       </section>
@@ -856,8 +856,7 @@ export const MedlemPortalPage: React.FC = () => {
                               •{' '}
                               <span className="font-bold text-freeskiers-cyan">
                                 {membershipCategoryLabels[activeSkierCategory]}
-                              </span>{' '}
-                              <span className="font-mono text-slate-500">({activeSkier.id})</span>
+                              </span>
                             </span>
                           )}
                         </div>
@@ -974,7 +973,7 @@ export const MedlemPortalPage: React.FC = () => {
                               </div>
                             </div>
 
-                            {/* Footer with online code or membership number instructions */}
+                            {/* Footer with online code or membership card instructions */}
                             <div className="pt-4 border-t border-slate-100">
                               {offer.onlineCode ? (
                                 <div className="flex items-center justify-between gap-2 bg-sky-50 p-2 rounded-xl border border-sky-200">
@@ -1008,12 +1007,7 @@ export const MedlemPortalPage: React.FC = () => {
                                 <div className="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
                                   <div className="text-[11px] font-semibold text-freeskiers-navy flex items-center gap-1.5">
                                     <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                                    <span>
-                                      Medlemsnr:{' '}
-                                      <strong className="font-mono">
-                                        {primaryMatchingSkier.id}
-                                      </strong>
-                                    </span>
+                                    <span>Visa medlemskortet i kassan</span>
                                   </div>
                                   <button
                                     type="button"

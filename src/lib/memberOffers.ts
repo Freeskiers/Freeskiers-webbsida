@@ -168,8 +168,8 @@ export const memberOffers: MemberOffer[] = [
     shortDesc:
       'Tränande i skidklubb: Lägg till 1 100 kr och åk i alla Ski Stockholms backar (Ekholmsnäsbacken, Väsjöbacken och Ekebyhovsbacken) hela säsongen.',
     howToRedeem:
-      'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken för att lägga till Ski Stockholm.',
-    inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
+      'Visa upp ditt digitala medlemskort i kassan i Ekholmsnäsbacken för att lägga till Ski Stockholm.',
+    inStoreInstructions: 'Visa medlemskortet i kassan.',
     validThrough: 'Vintersäsongen 2026/2027',
     category: 'backe',
     audience: 'skidklubb',
@@ -184,8 +184,8 @@ export const memberOffers: MemberOffer[] = [
     shortDesc:
       'Engagerade föräldrar och vuxenhjälp: Säsongskort i Ekholmsnäsbacken för 800 kr.',
     howToRedeem:
-      'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
-    inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
+      'Visa upp ditt digitala medlemskort i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
+    inStoreInstructions: 'Visa medlemskortet i kassan.',
     validThrough: 'Vintersäsongen 2026/2027',
     category: 'backe',
     audience: 'engagerad',
@@ -200,8 +200,8 @@ export const memberOffers: MemberOffer[] = [
     shortDesc:
       'Engagerade föräldrar och vuxenhjälp: Säsongskort Ski Stockholm för 2 900 kr – gäller i alla Ski Stockholms backar (Ekholmsnäsbacken, Väsjöbacken och Ekebyhovsbacken).',
     howToRedeem:
-      'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
-    inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
+      'Visa upp ditt digitala medlemskort i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
+    inStoreInstructions: 'Visa medlemskortet i kassan.',
     validThrough: 'Vintersäsongen 2026/2027',
     category: 'backe',
     audience: 'engagerad',
@@ -216,8 +216,8 @@ export const memberOffers: MemberOffer[] = [
     shortDesc:
       'Medlemmar i Lidingö Freeskiers har 1 100 kr rabatt på säsongskortet som gäller i alla Ski Stockholms backar (Ekholmsnäsbacken, Väsjöbacken och Ekebyhovsbacken).',
     howToRedeem:
-      'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
-    inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
+      'Visa upp ditt digitala medlemskort i kassan i Ekholmsnäsbacken vid köp av säsongskort.',
+    inStoreInstructions: 'Visa medlemskortet i kassan.',
     validThrough: 'Vintersäsongen 2026/2027',
     category: 'backe',
     audience: 'medlem',
@@ -232,8 +232,8 @@ export const memberOffers: MemberOffer[] = [
     shortDesc:
       'Skidhyra hela säsongen: +900 kr som tillval för dig som går i skidskolan.',
     howToRedeem:
-      'Visa upp ditt digitala medlemskort och medlemsnummer i Ekholmsnäsbacken eller boka som tillval till skidskolan.',
-    inStoreInstructions: 'Visa medlemskort och medlemsnummer i backen.',
+      'Visa upp ditt digitala medlemskort i Ekholmsnäsbacken eller boka som tillval till skidskolan.',
+    inStoreInstructions: 'Visa medlemskortet i backen.',
     validThrough: 'Vintersäsongen 2026/2027',
     category: 'backe',
     audience: 'skidskola',
@@ -248,8 +248,8 @@ export const memberOffers: MemberOffer[] = [
     shortDesc:
       'SkiPass hela säsongen: +1 100 kr – ordinarie pris 3 390 kr och gäller även i Ekebyhovsbacken och Ekholmsnäsbacken.',
     howToRedeem:
-      'Visa upp ditt digitala medlemskort och medlemsnummer i kassan i Ekholmsnäsbacken vid köp av SkiPass.',
-    inStoreInstructions: 'Visa medlemskort och medlemsnummer i kassan.',
+      'Visa upp ditt digitala medlemskort i kassan i Ekholmsnäsbacken vid köp av SkiPass.',
+    inStoreInstructions: 'Visa medlemskortet i kassan.',
     validThrough: 'Vintersäsongen 2026/2027',
     category: 'backe',
     audience: 'skidskola',
