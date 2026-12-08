@@ -204,6 +204,21 @@ export async function fetchLivePersons(
 }
 
 /**
+ * Extraherar de 6 första siffrorna i ett svenskt personnummer (ÅÅMMDD).
+ * Sparar aldrig de fyra sista siffrorna.
+ */
+export function extractBirthDate6(ssn?: string | null): string | undefined {
+  const digits = (ssn || '').replace(/\D/g, '');
+  if ((digits.length === 12 || digits.length === 8) && (digits.startsWith('19') || digits.startsWith('20'))) {
+    return digits.slice(2, 8);
+  }
+  if (digits.length === 10 || digits.length === 6) {
+    return digits.slice(0, 6);
+  }
+  return undefined;
+}
+
+/**
  * Helper to map a SportAdmin Person to our Freeskiers MemberSkier
  */
 export function mapSportAdminPersonToSkier(person: SportAdminPerson, index: number): MemberSkier {
@@ -211,6 +226,7 @@ export function mapSportAdminPersonToSkier(person: SportAdminPerson, index: numb
   const birthYear = pnr.length >= 4 && !isNaN(Number(pnr.slice(0, 4))) 
     ? Number(pnr.slice(0, 4)) 
     : 2016;
+  const birthDate6 = extractBirthDate6(pnr);
 
   // Determine active groups
   const activeGroups = person.groups?.filter(g => !g.hasQuit) || [];
@@ -313,6 +329,7 @@ export function mapSportAdminPersonToSkier(person: SportAdminPerson, index: numb
     firstName: person.firstName || 'Medlem',
     lastName: person.lastName || 'Freeskiers',
     birthYear,
+    ...(birthDate6 ? { birthDate6 } : {}),
     groupName,
     groupLevel,
     season: '2026/2027',

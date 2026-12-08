@@ -3,6 +3,7 @@ export interface MemberSkier {
   firstName: string;
   lastName: string;
   birthYear: number;
+  birthDate6?: string; // De 6 första siffrorna i personnumret (ÅÅMMDD)
   groupName: string; // e.g. "Freeskiers Skidklubb (Vardagar)" or "Helgskidskola – Röd Grupp"
   groupLevel: 'gron' | 'bla' | 'rod' | 'skidklubb' | 'tranare' | 'familj' | 'admin';
   season: string; // "2026/2027"

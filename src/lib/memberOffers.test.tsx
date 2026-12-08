@@ -167,12 +167,14 @@ describe('getOffersForMemberView — Ekholmsnäsbacken & Kang membership linking
   });
 });
 
-describe('DigitalMembershipCard — membership number instead of QR code', () => {
-  it('renders a clear membership number and category with no QR code', () => {
+describe('DigitalMembershipCard — name and 6-digit personnummer only', () => {
+  it('renders only member name and the first 6 digits of personnummer with no membership number or QR code', () => {
     const skier = makeSkier({
       id: 'FS-2026-0412',
       firstName: 'Ruben',
       lastName: 'Aaröe',
+      birthYear: 2012,
+      birthDate6: '120415',
       groupName: 'Skidor Åk 8 Grupp B',
       groupLevel: 'skidklubb',
       role: 'åkare'
@@ -185,9 +187,14 @@ describe('DigitalMembershipCard — membership number instead of QR code', () =>
       })
     );
 
-    expect(html).toContain('Medlemsnummer');
-    expect(html).toContain('FS-2026-0412');
-    expect(html).toContain(membershipCategoryLabels.skidklubb);
+    expect(html).toContain('Ruben');
+    expect(html).toContain('Aaröe');
+    expect(html).toContain('120415');
+    expect(html).not.toContain('Medlemsnummer');
+    expect(html).not.toContain('FS-2026-0412');
+    expect(html).not.toContain('Stefan Aaröe');
+    expect(html).not.toContain('Skidor Åk 8 Grupp B');
+    expect(html).not.toContain(membershipCategoryLabels.skidklubb);
     expect(html).not.toMatch(/QR-kod/i);
     expect(html).not.toContain('qrcode');
   });

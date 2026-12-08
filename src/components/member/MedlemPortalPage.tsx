@@ -755,21 +755,21 @@ export const MedlemPortalPage: React.FC = () => {
                           <div className="flex items-start gap-3">
                             <div className="w-7 h-7 rounded-lg bg-freeskiers-cyan/15 text-freeskiers-cyan flex items-center justify-center shrink-0 font-bold">1</div>
                             <p>
-                              <strong>I Ekholmsnäsbacken:</strong> Visa ditt digitala medlemskort och tydliga medlemsnummer i kassan för att ta del av de säsongskort, SkiPass och tillval som hör till ditt medlemskap.
+                              <strong>I Ekholmsnäsbacken:</strong> Visa ditt digitala medlemskort i kassan för att ta del av de säsongskort, SkiPass och tillval som hör till ditt medlemskap.
                             </p>
                           </div>
 
                           <div className="flex items-start gap-3">
                             <div className="w-7 h-7 rounded-lg bg-freeskiers-cyan/15 text-freeskiers-cyan flex items-center justify-center shrink-0 font-bold">2</div>
                             <p>
-                              <strong>Hos klubbens partners:</strong> Uppge ditt medlemsnummer i butik eller använd rabattkoden under fliken <em>Medlemsförmåner &amp; Rabatter</em> vid beställning online.
+                              <strong>Hos klubbens partners:</strong> Visa upp medlemskortet i butik eller använd rabattkoden under fliken <em>Medlemsförmåner &amp; Rabatter</em> vid beställning online.
                             </p>
                           </div>
 
                           <div className="flex items-start gap-3">
                             <div className="w-7 h-7 rounded-lg bg-freeskiers-cyan/15 text-freeskiers-cyan flex items-center justify-center shrink-0 font-bold">3</div>
                             <p>
-                              <strong>Spara på hemskärmen:</strong> Klicka på Dela-knappen i din webbläsare (Safari/Chrome) och välj <em>"Lägg till på hemskärmen"</em> så har du alltid kortet och medlemsnumret till hands.
+                              <strong>Spara på hemskärmen:</strong> Klicka på Dela-knappen i din webbläsare (Safari/Chrome) och välj <em>"Lägg till på hemskärmen"</em> så har du alltid kortet till hands.
                             </p>
                           </div>
                         </div>
@@ -795,7 +795,7 @@ export const MedlemPortalPage: React.FC = () => {
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-[11px]">
-                          <div>Medlemsnummer: <strong className="font-mono text-freeskiers-navy">{activeSkier.id}</strong></div>
+                          <div>Personnummer: <strong className="font-mono text-freeskiers-navy">{activeSkier.birthDate6 || activeSkier.birthYear}</strong></div>
                           <div>Medlemskap: <strong>{membershipCategoryLabels[activeSkierCategory]}</strong></div>
                           <div>Grupp: <strong>{activeSkier.groupName}</strong></div>
                           <div>Födelseår: <strong>{activeSkier.birthYear}</strong></div>
